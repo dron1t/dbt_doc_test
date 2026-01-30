@@ -2,11 +2,8 @@ name: dbt Documentation Gate
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened]
     branches: [main]
-    paths:
-      - 'models/**'
-      - 'snapshots/**'
-      - 'dbt_project.yml'
   push:
     branches: [main]
 
