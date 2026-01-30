@@ -1,0 +1,13 @@
+# CI profile for GitHub Actions (no real database connection)
+dbt_doc_gate:
+  target: ci
+  outputs:
+    ci:
+      type: postgres
+      host: localhost
+      user: ci_user
+      password: ci_password
+      port: 5432
+      dbname: ci_db
+      schema: ci
+      threads: 4

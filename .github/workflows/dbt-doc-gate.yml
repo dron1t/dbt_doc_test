@@ -1,0 +1,150 @@
+name: dbt Documentation Gate
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'models/**'
+      - 'snapshots/**'
+      - 'dbt_project.yml'
+  push:
+    branches: [main]
+
+env:
+  DBT_PROFILES_DIR: ${{ github.workspace }}
+  PYTHON_VERSION: '3.11'
+
+jobs:
+  dbt-compile:
+    name: Compile & Validate dbt
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Poetry
+        uses: snok/install-poetry@v1
+        with:
+          version: 1.7.0
+          virtualenvs-create: true
+          virtualenvs-in-project: true
+
+      - name: Load cached venv
+        id: cached-poetry
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: venv-${{ runner.os }}-${{ hashFiles('**/poetry.lock') }}
+
+      - name: Install dependencies
+        if: steps.cached-poetry.outputs.cache-hit != 'true'
+        run: poetry install --no-interaction
+
+      - name: Install dbt packages
+        run: poetry run dbt deps
+
+      - name: Compile dbt project
+        run: poetry run dbt compile --target ci
+        
+      - name: Upload manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbt-manifest
+          path: target/manifest.json
+
+  doc-check:
+    name: Documentation Check
+    runs-on: ubuntu-latest
+    needs: dbt-compile
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Download manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: dbt-manifest
+          path: target/
+
+      - name: Check documentation coverage
+        id: doc-check
+        run: |
+          python scripts/check_documentation.py --manifest target/manifest.json --output doc_report.json
+        continue-on-error: true
+
+      - name: Upload documentation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: doc-report
+          path: doc_report.json
+
+      - name: Comment PR with documentation gaps
+        if: github.event_name == 'pull_request' && steps.doc-check.outcome == 'failure'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = JSON.parse(fs.readFileSync('doc_report.json', 'utf8'));
+            
+            let body = '## 📚 Documentation Gate Failed\n\n';
+            body += 'The following models/columns are missing documentation:\n\n';
+            
+            for (const issue of report.issues) {
+              body += `- **${issue.model}**`;
+              if (issue.column) {
+                body += ` → column \`${issue.column}\``;
+              }
+              body += `: ${issue.message}\n`;
+            }
+            
+            body += '\n---\n';
+            body += '💡 *Tip: You can assign Copilot to fix this by commenting* `/copilot fix documentation`';
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: body
+            });
+
+      - name: Fail if documentation missing
+        if: steps.doc-check.outcome == 'failure'
+        run: exit 1
+
+  # Optional: Request Copilot review on PRs
+  copilot-review:
+    name: Request Copilot Review
+    runs-on: ubuntu-latest
+    needs: dbt-compile
+    if: github.event_name == 'pull_request'
+    
+    steps:
+      - name: Request Copilot code review
+        uses: actions/github-script@v7
+        with:
+          script: |
+            // Request Copilot to review the PR
+            // This requires Copilot code review to be enabled for the repo
+            try {
+              await github.rest.pulls.requestReviewers({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: context.issue.number,
+                reviewers: ['copilot-pull-request-reviewer']
+              });
+              console.log('Copilot review requested');
+            } catch (error) {
+              console.log('Could not request Copilot review:', error.message);
+            }

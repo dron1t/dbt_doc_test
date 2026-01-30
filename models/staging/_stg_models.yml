@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: stg_raw_shop__products
+    description: Staged product data from raw source
+    columns:
+      - name: product_id
+        description: Primary key for products
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_raw_shop__customers
+    description: Staged customer data from raw source
+    columns:
+      - name: customer_id
+        description: Primary key for customers
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_raw_shop__orders
+    description: Staged order data from raw source
+    columns:
+      - name: order_id
+        description: Primary key for orders
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_raw_shop__order_items
+    description: Staged order line items from raw source
+    columns:
+      - name: order_item_id
+        description: Primary key for order items
+        tests:
+          - unique
+          - not_null

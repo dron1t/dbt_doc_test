@@ -1,0 +1,22 @@
+# Copy this file to ~/.dbt/profiles.yml and update with your credentials
+dbt_doc_gate:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: localhost
+      user: your_username
+      password: your_password
+      port: 5432
+      dbname: online_shop
+      schema: dbt_dev
+      threads: 4
+    prod:
+      type: postgres
+      host: "{{ env_var('DBT_HOST') }}"
+      user: "{{ env_var('DBT_USER') }}"
+      password: "{{ env_var('DBT_PASSWORD') }}"
+      port: 5432
+      dbname: online_shop
+      schema: dbt_prod
+      threads: 8

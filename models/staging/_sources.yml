@@ -1,0 +1,87 @@
+version: 2
+
+sources:
+  - name: raw_shop
+    description: Raw operational data from the online shop transactional database
+    database: online_shop
+    schema: raw
+    tables:
+      - name: products
+        description: Product catalog from the e-commerce platform
+        columns:
+          - name: product_id
+            description: Primary key for products
+          - name: product_name
+            description: Display name of the product
+          - name: category_id
+            description: Foreign key to product category
+          - name: category_name
+            description: Name of the product category
+          - name: brand
+            description: Brand or manufacturer name
+          - name: unit_price
+            description: Current selling price per unit
+          - name: cost_price
+            description: Cost price for margin calculations
+          - name: created_at
+            description: Timestamp when product was added to catalog
+          - name: updated_at
+            description: Timestamp of last product update
+
+      - name: customers
+        description: Customer master data from registration system
+        columns:
+          - name: customer_id
+            description: Primary key for customers
+          - name: email
+            description: Customer email address
+          - name: first_name
+            description: Customer first name
+          - name: last_name
+            description: Customer last name
+          - name: phone
+            description: Contact phone number
+          - name: city
+            description: Customer city
+          - name: country
+            description: Customer country code
+          - name: registration_date
+            description: Date when customer registered
+          - name: updated_at
+            description: Timestamp of last profile update
+
+      - name: orders
+        description: Order transactions from the checkout system
+        columns:
+          - name: order_id
+            description: Primary key for orders
+          - name: customer_id
+            description: Foreign key to customer
+          - name: order_date
+            description: Date when order was placed
+          - name: order_status
+            description: Current status (pending, completed, cancelled)
+          - name: total_amount
+            description: Total order value including tax
+          - name: discount_amount
+            description: Total discounts applied
+          - name: shipping_cost
+            description: Shipping charges
+          - name: payment_method
+            description: Payment method used
+
+      - name: order_items
+        description: Line items for each order
+        columns:
+          - name: order_item_id
+            description: Primary key for order line items
+          - name: order_id
+            description: Foreign key to orders
+          - name: product_id
+            description: Foreign key to products
+          - name: quantity
+            description: Number of units ordered
+          - name: unit_price
+            description: Price per unit at time of sale
+          - name: discount_percent
+            description: Line item discount percentage

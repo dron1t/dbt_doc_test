@@ -1,0 +1,20 @@
+[tool.poetry]
+name = "dbt-doc-gate"
+version = "0.1.0"
+description = "dbt project for online shop analytics with documentation quality gating"
+authors = ["Your Name <your.email@example.com>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.10"
+dbt-core = "^1.7.0"
+dbt-postgres = "^1.7.0"
+
+[tool.poetry.group.dev.dependencies]
+sqlfluff = "^3.0.0"
+sqlfluff-templater-dbt = "^3.0.0"
+pre-commit = "^3.6.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

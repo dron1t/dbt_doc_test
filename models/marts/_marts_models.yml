@@ -1,0 +1,143 @@
+version: 2
+
+models:
+  - name: dim_product
+    description: |
+      Product dimension table following SCD Type 2 pattern.
+      Tracks historical changes to product attributes including pricing.
+      Join to fct_sales using product_sk for point-in-time accuracy.
+    columns:
+      - name: product_sk
+        description: Surrogate key combining product_id and valid_from timestamp
+        tests:
+          - unique
+          - not_null
+      - name: product_id
+        description: Natural key - original product identifier
+        tests:
+          - not_null
+      - name: product_name
+        description: Display name of the product
+      - name: category_id
+        description: Product category identifier
+      - name: category_name
+        description: Product category display name
+      - name: brand
+        description: Brand or manufacturer name
+      - name: unit_price
+        description: Selling price per unit (at this version)
+      - name: cost_price
+        description: Cost price for margin calculations
+      - name: margin_amount
+        description: Calculated margin (unit_price - cost_price)
+      - name: margin_percent
+        description: Margin as percentage of cost
+      - name: valid_from
+        description: SCD2 - Start of validity period
+      - name: valid_to
+        description: SCD2 - End of validity period (null if current)
+      - name: is_current
+        description: SCD2 - Flag indicating current active record
+      - name: created_at
+        description: Timestamp when product was first created
+      - name: updated_at
+        description: Timestamp of source record update
+
+  - name: dim_customer
+    description: |
+      Customer dimension table following SCD Type 2 pattern.
+      Tracks historical changes to customer profile attributes.
+      Join to fct_sales using customer_sk for point-in-time accuracy.
+    columns:
+      - name: customer_sk
+        description: Surrogate key combining customer_id and valid_from timestamp
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Natural key - original customer identifier
+        tests:
+          - not_null
+      - name: email
+        description: Customer email address
+      - name: first_name
+        description: Customer first name
+      - name: last_name
+        description: Customer last name
+      - name: full_name
+        description: Concatenated first and last name
+      - name: phone
+        description: Contact phone number
+      - name: city
+        description: Customer city
+      - name: country
+        description: Customer country code
+      - name: registration_date
+        description: Date when customer first registered
+      - name: registration_year
+        description: Year extracted from registration date
+      - name: valid_from
+        description: SCD2 - Start of validity period
+      - name: valid_to
+        description: SCD2 - End of validity period (null if current)
+      - name: is_current
+        description: SCD2 - Flag indicating current active record
+      - name: updated_at
+        description: Timestamp of source record update
+
+  - name: fct_sales
+    description: |
+      Sales fact table at order line item grain.
+      Follows snowflake schema pattern with references to dim_product and dim_customer.
+      Contains all transactional measures for sales analysis.
+    columns:
+      - name: sale_sk
+        description: Surrogate key for the sale fact record
+        tests:
+          - unique
+          - not_null
+      - name: order_item_id
+        description: Natural key - original order line item identifier
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: Foreign key to order
+      - name: customer_id
+        description: Foreign key to customer (natural key)
+      - name: product_id
+        description: Foreign key to product (natural key)
+      - name: product_sk
+        description: Foreign key to dim_product (surrogate key for SCD2)
+      - name: customer_sk
+        description: Foreign key to dim_customer (surrogate key for SCD2)
+      - name: order_date
+        description: Date when order was placed
+      - name: order_year
+        description: Year extracted from order date
+      - name: order_month
+        description: Month extracted from order date
+      - name: order_day_of_week
+        description: Day of week (0=Sunday, 6=Saturday)
+      - name: order_status
+        description: Current status of the order
+      - name: payment_method
+        description: Payment method used for the order
+      - name: quantity
+        description: Number of units sold
+      - name: unit_price
+        description: Price per unit at time of sale
+      - name: discount_percent
+        description: Discount percentage applied to line item
+      - name: gross_amount
+        description: Quantity × unit price (before discount)
+      - name: net_amount
+        description: Amount after discount applied
+      - name: discount_amount
+        description: Total discount amount for line item
+      - name: product_cost_price
+        description: Product cost at time of sale
+      - name: total_cost
+        description: Total cost for line item (quantity × cost)
+      - name: profit_amount
+        description: Net amount minus total cost
