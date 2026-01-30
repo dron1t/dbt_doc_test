@@ -115,7 +115,7 @@ jobs:
             const fs = require('fs');
             const report = JSON.parse(fs.readFileSync('doc_report.json', 'utf8'));
             
-            let body = '## 📚 Documentation Gate Failed\n\n';
+            let body = '##  Documentation Gate Failed\n\n';
             body += 'The following models/columns are missing documentation:\n\n';
             
             for (const issue of report.issues) {
@@ -127,7 +127,7 @@ jobs:
             }
             
             body += '\n---\n';
-            body += '💡 *Tip: You can assign Copilot to fix this by commenting* `/copilot fix documentation`';
+            body += ' *Tip: You can assign Copilot to fix this by commenting* `@copilot apply changes in [this thread](<PUT LINK HERE to COMMENT>)';
             
             github.rest.issues.createComment({
               issue_number: context.issue.number,
