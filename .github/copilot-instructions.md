@@ -72,7 +72,7 @@ poetry run dbt run -s marts  # Run only mart layer
 - Local development: `profiles.yml` in `~/.dbt/`
 - CI/CD: Environment variables for `DBT_` prefixed configs
 
-## Follow theese
+## Follow these
 - Adhere to naming conventions strictly
 - Ensure all documentation is complete before merging
 - Validate SCD2 logic with snapshots prior to running marts 
