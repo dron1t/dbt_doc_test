@@ -47,6 +47,7 @@ final as (
         
         -- Audit
         updated_at
+        1 as source_system_id
     from customer_snapshot
 )
 
