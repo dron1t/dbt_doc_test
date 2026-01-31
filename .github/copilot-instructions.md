@@ -1,3 +1,9 @@
+---
+description: This file contains instructions for using GitHub Copilot in the dbt_doc_gate project.
+applyTo: **
+---
+When suggesting code completions or snippets, ensure they align with the dbt_doc_gate project's architecture and conventions, particularly regarding SCD Type 2 dimensions, naming patterns, and documentation requirements.  Adhere to the SQL style guidelines specified in the project overview, including the use of lowercase keywords and CTEs. Always prioritize suggestions that enhance code readability and maintainability, and avoid suggesting any actions related to committing or pushing code changes.  
+
 # Copilot Instructions for dbt_doc_gate
 
 ## Project Overview
@@ -65,3 +71,12 @@ poetry run dbt run -s marts  # Run only mart layer
 ## Profiles & Environments
 - Local development: `profiles.yml` in `~/.dbt/`
 - CI/CD: Environment variables for `DBT_` prefixed configs
+
+## Follow these
+- Adhere to naming conventions strictly
+- Ensure all documentation is complete before merging
+- Validate SCD2 logic with snapshots prior to running marts 
+- Don't try to commit & push, let the user do it him/herself
+- Use Poetry for all dependency and environment management
+- Always run `dbt snapshot` before `dbt run` to keep dimensions up to date
+- When referencing models, always use `{{ ref('model_name') }}` to ensure dependencies are tracked correctly

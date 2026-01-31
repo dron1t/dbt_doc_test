@@ -2,13 +2,15 @@ name: dbt Documentation Gate
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened]
     branches: [main]
-    paths:
-      - 'models/**'
-      - 'snapshots/**'
-      - 'dbt_project.yml'
   push:
     branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
 
 env:
   DBT_PROFILES_DIR: ${{ github.workspace }}
@@ -18,6 +20,21 @@ jobs:
   dbt-compile:
     name: Compile & Validate dbt
     runs-on: ubuntu-latest
+    
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: ci_user
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: ci_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     
     steps:
       - name: Checkout code
@@ -31,7 +48,7 @@ jobs:
       - name: Install Poetry
         uses: snok/install-poetry@v1
         with:
-          version: 1.7.0
+          version: 1.8.0
           virtualenvs-create: true
           virtualenvs-in-project: true
 
@@ -44,7 +61,7 @@ jobs:
 
       - name: Install dependencies
         if: steps.cached-poetry.outputs.cache-hit != 'true'
-        run: poetry install --no-interaction
+        run: poetry install --no-interaction --no-root
 
       - name: Install dbt packages
         run: poetry run dbt deps
@@ -98,7 +115,7 @@ jobs:
             const fs = require('fs');
             const report = JSON.parse(fs.readFileSync('doc_report.json', 'utf8'));
             
-            let body = '## 📚 Documentation Gate Failed\n\n';
+            let body = '## 📝 Documentation Gate Failed\n\n';
             body += 'The following models/columns are missing documentation:\n\n';
             
             for (const issue of report.issues) {
@@ -109,13 +126,29 @@ jobs:
               body += `: ${issue.message}\n`;
             }
             
-            body += '\n---\n';
-            body += '💡 *Tip: You can assign Copilot to fix this by commenting* `/copilot fix documentation`';
-            
-            github.rest.issues.createComment({
+            // Create the initial comment to get its URL
+            const comment = await github.rest.issues.createComment({
               issue_number: context.issue.number,
               owner: context.repo.owner,
               repo: context.repo.repo,
+              body: body
+            });
+            
+            // Update the comment to include Copilot trigger button
+            const commentUrl = comment.data.html_url;
+            body += '\n---\n';
+            body += '### 🤖 Auto-fix with Copilot\n\n';
+            body += '**Click the 🚀 reaction on this comment** to automatically trigger Copilot to open a PR with the fixes!\n\n';
+            body += `[![Fix with Copilot](https://img.shields.io/badge/React_with_🚀_to-Fix_with_Copilot-8A2BE2?style=for-the-badge&logo=github-copilot)](${commentUrl})\n\n`;
+            body += '<details><summary>Or copy this command manually</summary>\n\n';
+            body += `\`@copilot open a new pull request to add the missing dbt documentation based on the issues listed in [this comment](${commentUrl})\`\n`;
+            body += '</details>\n';
+            body += `\n<!-- copilot-doc-fix-comment-id:${comment.data.id} -->`;
+            
+            await github.rest.issues.updateComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              comment_id: comment.data.id,
               body: body
             });
 
