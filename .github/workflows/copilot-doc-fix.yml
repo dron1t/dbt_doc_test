@@ -12,6 +12,9 @@ on:
   issue_comment:
     types: [created]
 
+env:
+  DBT_PROFILES_DIR: ${{ github.workspace }}
+
 jobs:
   # Trigger Copilot agent via issue when someone comments "/copilot fix documentation"
   create-copilot-task:
@@ -21,6 +24,21 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'issue_comment' && 
        contains(github.event.comment.body, '/copilot fix documentation'))
+    
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: ci_user
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: ci_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     
     steps:
       - name: Checkout
@@ -139,6 +157,21 @@ jobs:
     name: Auto-generate Documentation
     runs-on: ubuntu-latest
     if: github.event_name == 'workflow_dispatch'
+    
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: ci_user
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: ci_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     
     steps:
       - name: Checkout
