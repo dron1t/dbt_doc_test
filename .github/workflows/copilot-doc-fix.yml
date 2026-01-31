@@ -34,7 +34,7 @@ jobs:
       - name: Install dependencies
         run: |
           pip install poetry
-          poetry install --no-interaction
+          poetry install --no-interaction --no-root
           poetry run dbt deps
           poetry run dbt compile --target ci
 
@@ -154,7 +154,7 @@ jobs:
       - name: Install dependencies
         run: |
           pip install poetry
-          poetry install --no-interaction
+          poetry install --no-interaction --no-root
           poetry run dbt deps
 
       - name: Generate stub documentation
