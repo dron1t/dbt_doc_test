@@ -134,11 +134,16 @@ jobs:
               body: body
             });
             
-            // Update the comment to include Copilot instructions with the actual comment URL
+            // Update the comment to include Copilot trigger button
             const commentUrl = comment.data.html_url;
             body += '\n---\n';
-            body += `💡 *Tip: You can assign Copilot to fix this by commenting:*\n\n`;
-            body += `\`@copilot open a new pull request to add the missing dbt documentation based on the issues listed in [this comment](${commentUrl})\``;
+            body += '### 🤖 Auto-fix with Copilot\n\n';
+            body += '**Click the 🚀 reaction on this comment** to automatically trigger Copilot to open a PR with the fixes!\n\n';
+            body += `[![Fix with Copilot](https://img.shields.io/badge/React_with_🚀_to-Fix_with_Copilot-8A2BE2?style=for-the-badge&logo=github-copilot)](${commentUrl})\n\n`;
+            body += '<details><summary>Or copy this command manually</summary>\n\n';
+            body += `\`@copilot open a new pull request to add the missing dbt documentation based on the issues listed in [this comment](${commentUrl})\`\n`;
+            body += '</details>\n';
+            body += `\n<!-- copilot-doc-fix-comment-id:${comment.data.id} -->`;
             
             await github.rest.issues.updateComment({
               owner: context.repo.owner,
