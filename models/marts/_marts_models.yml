@@ -141,3 +141,35 @@ models:
         description: Total cost for line item (quantity × cost)
       - name: profit_amount
         description: Net amount minus total cost
+
+  - name: rpt_avg_item_price_last_4_months
+    description: |
+      Product performance report aggregating sales metrics over the last 4 months.
+      Provides average pricing, quantity sold, and revenue information by product.
+      Uses only current product dimension records for accurate product information.
+    columns:
+      - name: product_id
+        description: Product identifier (natural key)
+        tests:
+          - unique
+          - not_null
+      - name: product_name
+        description: Current product display name
+      - name: category
+        description: Product category name
+      - name: total_items_sold
+        description: Count of distinct order line items containing this product
+      - name: total_quantity_sold
+        description: Total quantity of units sold across all orders
+      - name: avg_unit_price
+        description: Average unit price across all sales in the period
+      - name: min_unit_price
+        description: Minimum unit price observed in the period
+      - name: max_unit_price
+        description: Maximum unit price observed in the period
+      - name: total_revenue
+        description: Total net revenue (after discounts) from this product
+      - name: first_sale_date
+        description: Date of the earliest sale in the 4-month period
+      - name: last_sale_date
+        description: Date of the most recent sale in the 4-month period
