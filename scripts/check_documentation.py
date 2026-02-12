@@ -83,17 +83,33 @@ def check_model_documentation(
                         })
         
         # Check for primary key tests (unique + not_null)
+        # Tests are stored as separate nodes in the manifest, not in column info
         columns = node.get("columns", {})
         has_pk_test = False
-        for col_name, col_info in columns.items():
-            tests = col_info.get("tests", [])
-            test_names = []
-            for t in tests:
-                if isinstance(t, str):
-                    test_names.append(t)
-                elif isinstance(t, dict):
-                    test_names.extend(t.keys())
+        
+        # Find all test nodes that reference this model
+        model_tests = {}
+        for test_id, test_node in manifest.get("nodes", {}).items():
+            if test_node.get("resource_type") != "test":
+                continue
             
+            # Check if test references this model
+            depends_on = test_node.get("depends_on", {}).get("nodes", [])
+            if node_id not in depends_on:
+                continue
+            
+            # Get column name and test name
+            col_name = test_node.get("column_name")
+            test_metadata = test_node.get("test_metadata", {})
+            test_name = test_metadata.get("name")
+            
+            if col_name and test_name:
+                if col_name not in model_tests:
+                    model_tests[col_name] = set()
+                model_tests[col_name].add(test_name)
+        
+        # Check if any column has both unique and not_null tests
+        for col_name, test_names in model_tests.items():
             if "unique" in test_names and "not_null" in test_names:
                 has_pk_test = True
                 break
